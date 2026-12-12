@@ -1,5 +1,5 @@
 /**
- * Product client SDK (`@kiorex/pay-contract/client`): types of the product payment API, the signed HTTP client and checkout action handling.
+ * Product client SDK (`@kiorly/pay-contract/client`): types of the product payment API, the signed HTTP client and checkout action handling.
  * Browser- and app-safe parts (types, actions) have no Node imports; the HTTP client needs only fetch and an injected signer.
  * It contains no provider credentials and no provider execution.
  */

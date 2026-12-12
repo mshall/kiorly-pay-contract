@@ -1,4 +1,4 @@
-// Source of truth since @kiorex/pay-contract 1.0.0 (moved from kiorex-platform apps/api/src/common/providers/vendors/paymob.ts); consumers re-export, never copy.
+// Source of truth since @kiorly/pay-contract 1.0.0 (moved from kiorly-marketplace apps/api/src/common/providers/vendors/paymob.ts); consumers re-export, never copy.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cardFingerprint, last4Of } from './card-fingerprint';
 import type { PspCardFacts, PspEvent, PspStatus } from './psp-event';
@@ -10,7 +10,7 @@ import type { PspCardFacts, PspEvent, PspStatus } from './psp-event';
  *        PAYMOB_AUTH_INTEGRATION_IDS (auth-only card integrations, used when captureMode=MANUAL; authorise now, capture or void later)
  *   checkout: POST /v1/intention/  Authorization: Token <secret key>  { amount (piasters), currency, payment_methods:[ids], items, billing_data, special_reference: <paymentId>,
  *             notification_url, redirection_url } -> { client_secret, intention_order_id }; hosted page = {API}/unifiedcheckout/?publicKey=&clientSecret=
- *             (the card is typed on Paymob's page: cards never touch Kiorex servers, PCI SAQ-A)
+ *             (the card is typed on Paymob's page: cards never touch Kiorly servers, PCI SAQ-A)
  *   webhook (processed callback): POST {type:'TRANSACTION', obj:{...}} ?hmac=<sha512>. HMAC-SHA512(PAYMOB_HMAC_SECRET) over the documented field concatenation, see PAYMOB_HMAC_FIELDS.
  *   SECURITY: `order.merchant_order_id` (our payment id) is NOT one of the signed fields, so it is never trusted: the payment is found by the signed `order.id` only.
  *   refund: POST /api/acceptance/void_refund/refund  { transaction_id, amount_cents }  (transaction id found via /api/ecommerce/orders/transaction_inquiry).
@@ -31,8 +31,8 @@ export const paymobAuth = (secretKey: string) => ({ authorization: `Token ${secr
 export function paymobIntentionBody(i: { paymentId: string; amountMinor: number; currency: string; integrationIds: number[]; notificationUrl: string; redirectionUrl: string }) {
   return {
     amount: i.amountMinor, currency: i.currency, payment_methods: i.integrationIds, special_reference: i.paymentId,
-    items: [{ name: 'Kiorex payment', amount: i.amountMinor, description: 'Kiorex', quantity: 1 }],
-    billing_data: { first_name: 'Kiorex', last_name: 'Patient', email: 'noreply@kiorex.com', phone_number: 'NA', apartment: 'NA', floor: 'NA', street: 'NA', building: 'NA', shipping_method: 'NA', postal_code: 'NA', city: 'NA', country: 'EG', state: 'NA' }, // no patient PHI is sent to the PSP
+    items: [{ name: 'Kiorly payment', amount: i.amountMinor, description: 'Kiorly', quantity: 1 }],
+    billing_data: { first_name: 'Kiorly', last_name: 'Patient', email: 'noreply@kiorly.com', phone_number: 'NA', apartment: 'NA', floor: 'NA', street: 'NA', building: 'NA', shipping_method: 'NA', postal_code: 'NA', city: 'NA', country: 'EG', state: 'NA' }, // no patient PHI is sent to the PSP
     notification_url: i.notificationUrl, redirection_url: i.redirectionUrl,
   };
 }

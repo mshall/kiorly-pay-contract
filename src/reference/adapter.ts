@@ -60,7 +60,7 @@ export const KXREF_MANIFEST: ProviderManifest = {
   tokenPortability: 'NONE',
   sandbox: { available: true, limits: ['SIMULATED mode only; refuses SANDBOX and LIVE'] },
   prerequisites: [],
-  docs: [{ url: 'https://github.com/mshall/kiorex-pay-contract/blob/main/docs/PROVIDER_ONBOARDING.md', title: 'Kiorly Pay provider onboarding guide (reference provider section)' }],
+  docs: [{ url: 'https://github.com/mshall/kiorly-pay-contract/blob/main/docs/PROVIDER_ONBOARDING.md', title: 'Kiorly Pay provider onboarding guide (reference provider section)' }],
 };
 
 interface Pay {

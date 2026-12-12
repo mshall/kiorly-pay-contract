@@ -3,9 +3,21 @@
 Semver. Breaking = major (removed or renamed export, changed meaning of a field, narrower accepted input). Additive = minor. Fix = patch.
 `npm run api:check` enforces it against `api/surface.json`. Release recipe: `docs/VERSIONING.md`.
 
+## 1.4.0 (12 Dec 2026, brand rename)
+
+The package is now `@kiorly/pay-contract` (tarball `kiorly-pay-contract-<version>.tgz`; GitHub `mshall/kiorly-pay-contract`). Exports, subpaths and behaviour are unchanged; consumers change the dependency name and the vendored tarball path together.
+
+### Added (additive, nothing removed)
+- `./client`: `kiorlyPatientRef` on `CustomerRef` and `SavedMethodOwnerQuery`. The client reads either name and sends both on the wire, so servers that only know the legacy name keep working. The legacy name is deprecated.
+- `./psp-vendors` Stripe: `kiorly_payment_id` / `kiorly_refund_id` metadata is written next to the legacy keys and read first, falling back to the legacy key (payments created before the rename still reconcile).
+- `MatchTargetKind`: `KIORLY_LEDGER` added; the legacy value stays, deprecated.
+
+### Changed
+- Display strings sent to vendors (Paymob item and billing name, Fawry item) say Kiorly; provider manifest schema `$id` is on kiorly.com. Docs, templates, scaffold output, compat tool and vendoring script use the new package and tarball names (the drift check accepts the new tarball name only).
+
 ## 1.3.0 (4 Dec 2026, Kiorly Pay WS1)
 
-`./client` follows the API kiorex-platform serves at 518c0ed3 (matches @kiorex/contracts 1.52.0). Nothing outside `./client` changed.
+`./client` follows the API kiorly-marketplace serves at 518c0ed3 (matches @kiorly/contracts 1.52.0). Nothing outside `./client` changed.
 
 ### Added (`./client`)
 - Payment links: `createPaymentLink({merchantRef, subject, amount, method?, expiresInSec?})`, `getPaymentLink(id, orgId)`, `cancelPaymentLink(id, {orgId})`. `PaymentLinkView` = `{id, url, qr, expiresAt, status (ACTIVE, USED, EXPIRED, CANCELLED), amount, subject, paymentId}`.
@@ -21,7 +33,7 @@ Semver. Breaking = major (removed or renamed export, changed meaning of a field,
 
 ## 1.2.0 (3 Dec 2026, Kiorly Pay WS1)
 
-`./client` create body as confirmed by WS2 (matches @kiorex/contracts 1.48.0). Nothing outside `./client` changed.
+`./client` create body as confirmed by WS2 (matches @kiorly/contracts 1.48.0). Nothing outside `./client` changed.
 
 ### Changed (`./client`)
 - `CreatePaymentIntentRequest`: `merchantRef.product` and `returnUrl` optional; `country` and `channel` added; `context`, `customerRef` and `expiresAt` documented as planned (the server strips them today).
@@ -30,7 +42,7 @@ Semver. Breaking = major (removed or renamed export, changed meaning of a field,
 
 ## 1.1.0 (3 Dec 2026, Kiorly Pay WS1)
 
-`./client` aligned with the product API kiorex-platform (WS2) actually serves, and with @kiorex/contracts 1.47.0 (`openapi/kiorly-pay.v1.openapi.json`). The 1.0.0 client shipped hours earlier, before the server existed; no caller could have worked against the served API with it, so these corrections ship as a minor. Nothing outside `./client` changed (ports, manifest, money, psp-vendors, testkit, reference are identical).
+`./client` aligned with the product API kiorly-marketplace (WS2) actually serves, and with @kiorly/contracts 1.47.0 (`openapi/kiorly-pay.v1.openapi.json`). The 1.0.0 client shipped hours earlier, before the server existed; no caller could have worked against the served API with it, so these corrections ship as a minor. Nothing outside `./client` changed (ports, manifest, money, psp-vendors, testkit, reference are identical).
 
 ### Changed (`./client`)
 - `method` is sent as the plain family string. `MethodInput` still accepts the 1.0.0 `{ family }` object and the client converts it.
@@ -57,12 +69,12 @@ The Provider Adapter SDK release: pay-contract becomes the single shared contrac
 - `./psp-vendors`: Stripe wire format; Paymob capture, void, inquiry, auth events and card facts; Fawry token charge, status parser and exact major-unit amounts; card fingerprint; `PspEvent`/`PspStatus`; vendor manifests (`PAYMOB_MANIFEST`, `FAWRY_MANIFEST`, `STRIPE_MANIFEST`, all FIXTURE_TESTED).
 - `./reference`: the synthetic reference provider `kxref` implementing every port (SIMULATED only; refuses SANDBOX and LIVE).
 - `./testkit`: provider contract test kit (33 checks; PASS, FAIL, UNSUPPORTED, NOT_EXERCISED), webhook simulator (kxref, Paymob, Fawry, Stripe; tamper, duplicate, out of order), deterministic fixtures, the reference contract driver.
-- `./client`: product payment API types, `createPayClient` (signed with the injected `signControlPlaneRequest` from @kiorex/contracts; base `/api/v1/kiorly-pay/v1`; Idempotency-Key on every POST), checkout action planning and the fulfilment decision.
+- `./client`: product payment API types, `createPayClient` (signed with the injected `signControlPlaneRequest` from @kiorly/contracts; base `/api/v1/kiorly-pay/v1`; Idempotency-Key on every POST), checkout action planning and the fulfilment decision.
 - `kiorly-pay-scaffold` (adapter generator) and `kiorly-pay-compat` (version drift check) binaries; `npm run api:check` (breaking-change detection).
 - `PayEvent`: `payment.canceled`, `payment_method.saved`, `token`, `failureClass`, `providerCode`.
 
 ### Changed (breaking)
-- `./psp-vendors` now carries kiorex-platform's newer Paymob and Fawry implementations (the platform copy was the most complete). Behaviour changes for 0.2.0 users (Pharmacy, Lab):
+- `./psp-vendors` now carries kiorly-marketplace's newer Paymob and Fawry implementations (the platform copy was the most complete). Behaviour changes for 0.2.0 users (Pharmacy, Lab):
   - `parsePaymobCallback` no longer sets `paymentId` from `order.merchant_order_id`: that field is NOT covered by Paymob's HMAC, so trusting it lets a forged-but-signed callback credit another payment. Find the payment by the signed order id (`pspRef` / `orderRef`), stored when the intention was created. It also emits `payment.authorized`, `payment.voided` and `refund.failed`, and adds `orderRef`, `currency` and `card`.
   - `parseFawryCallback` parses amounts exactly (a non-exact amount returns null instead of being rounded), takes the partial `refundAmount` when it is not above the signed `paymentAmount`, includes the refund amount in refund event ids, and adds `orderRef` and `currency`.
   - `paymobTransactionIdFromInquiry` returns the ORIGINAL transaction id when the inquiry points at a refund or void (parent transaction).

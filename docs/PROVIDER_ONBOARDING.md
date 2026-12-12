@@ -1,6 +1,6 @@
 # Adding a payment provider to Kiorly Pay
 
-For engineers and AI agents. Mandate sections 8, 31 and 36. Adding a provider touches ONLY: the adapter, its manifest, its wire format, its tests, secret references, the deployment of the orchestration core, and control-plane configuration. No Kiorex, vertical, ledger schema, booking or order code changes (acceptance scenario A).
+For engineers and AI agents. Mandate sections 8, 31 and 36. Adding a provider touches ONLY: the adapter, its manifest, its wire format, its tests, secret references, the deployment of the orchestration core, and control-plane configuration. No Kiorly, vertical, ledger schema, booking or order code changes (acceptance scenario A).
 
 ## 0. Before writing code
 - Official, supported documentation and a sandbox (or a documented reason there is none). No unofficial APIs, scraping, reverse engineering or SMS interception. No speculative integrations.
@@ -16,7 +16,7 @@ Creates `manifest.ts`, `wire.ts`, `adapter.ts`, `contract.test.ts` and a checkli
 | File | What goes in it | Rules |
 |---|---|---|
 | `wire.ts` | request bodies, response parsers, signature schemes as pure functions | from the docs only; amounts in integer minor units unless the provider documents major units (`toMajorString` / `fromMajor`); unknown statuses map to UNKNOWN, never FAILED; nothing unsigned is trusted |
-| `adapter.ts` | the capability ports (`@kiorex/pay-contract` `CapabilityPorts`) | one port per capability; HTTP only through `createHttpTransport` (injected fetch, timeouts, safe retries, failure classes, redaction); forward `ctx.idempotencyKey` when the provider supports keys; never send medical data |
+| `adapter.ts` | the capability ports (`@kiorly/pay-contract` `CapabilityPorts`) | one port per capability; HTTP only through `createHttpTransport` (injected fetch, timeouts, safe retries, failure classes, redaction); forward `ctx.idempotencyKey` when the provider supports keys; never send medical data |
 | `manifest.ts` | `ProviderManifest` | declare only what is implemented; every other capability in `unsupported` with a reason; credentials by NAME only; evidence labels honest (FIXTURE_TESTED until a sandbox run) |
 | `contract.test.ts` | the shared kit | `defineProviderContractSuite({ describe, it }, driver)`; the driver maps scenarios (success, decline, pending, unknown, unavailable, challenge, cancel, retryable) to provider test inputs |
 
@@ -31,11 +31,11 @@ Failure classes decide what the core may do: throw `PayProviderError` with the c
 ## 4. Tests
 1. Unit: wire functions against documentation-derived fixtures; recompute every signature independently in the test.
 2. Contract kit with a fake fetch (FIXTURE_TESTED) and, when the sandbox references resolve, with mode SANDBOX. Read the report: FAIL must be zero; UNSUPPORTED rows show the manifest reasons; every NOT_EXERCISED row is explained.
-3. Webhooks through the simulator (`@kiorex/pay-contract/testkit`): valid, tampered, wrong secret, missing signature, stale, duplicate, out of order.
+3. Webhooks through the simulator (`@kiorly/pay-contract/testkit`): valid, tampered, wrong secret, missing signature, stale, duplicate, out of order.
 4. Never claim SANDBOX_VERIFIED without a real sandbox interaction; record the dated run in the manifest note and the tracker.
 
 ## 5. Single home of the wire format
-When the adapter is accepted, move `wire.ts` into `kiorex-pay-contract/src/psp-vendors/<provider>.ts`, export it from `psp-vendors/index.ts`, add its manifest to `VENDOR_MANIFESTS`, bump the minor version and release (docs/VERSIONING.md). The adapter imports the wire format from `@kiorex/pay-contract/psp-vendors`.
+When the adapter is accepted, move `wire.ts` into `kiorly-pay-contract/src/psp-vendors/<provider>.ts`, export it from `psp-vendors/index.ts`, add its manifest to `VENDOR_MANIFESTS`, bump the minor version and release (docs/VERSIONING.md). The adapter imports the wire format from `@kiorly/pay-contract/psp-vendors`.
 
 ## 6. Deploy, register, approve, activate
 1. Deploy the orchestration core containing the adapter (an adapter is code: adding one needs a core deploy; enabling or disabling one never needs a product deploy).
@@ -74,4 +74,4 @@ When the adapter is accepted, move `wire.ts` into `kiorex-pay-contract/src/psp-v
 | Amounts off by a factor of 10 or 1000 | the currency exponent: use `currencyExponent`, never assume 2 decimals |
 
 ## The synthetic reference provider (kxref)
-`@kiorex/pay-contract/reference` implements every port in memory for SIMULATED runs and acceptance scenario A. Scenario by the last two digits of the amount: 00 succeed, 01 decline, 02 pending, 03 unknown (captured behind a timeout), 04 unavailable, 05 3-D Secure challenge, 06 customer cancel, 07 retryable once, 08 payout returned. `control` drives the payer side (complete, settle, challenge, disputes, enrolment, outage). It refuses SANDBOX and LIVE modes.
+`@kiorly/pay-contract/reference` implements every port in memory for SIMULATED runs and acceptance scenario A. Scenario by the last two digits of the amount: 00 succeed, 01 decline, 02 pending, 03 unknown (captured behind a timeout), 04 unavailable, 05 3-D Secure challenge, 06 customer cancel, 07 retryable once, 08 payout returned. `control` drives the payer side (complete, settle, challenge, disputes, enrolment, outage). It refuses SANDBOX and LIVE modes.

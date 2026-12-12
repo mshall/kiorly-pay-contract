@@ -3,7 +3,7 @@
  * Every other capability goes in `unsupported` with a reason. Evidence starts at NOT_IMPLEMENTED / FIXTURE_TESTED; SANDBOX_VERIFIED only after a
  * real sandbox run (dated note naming the run). No credential values here: only their names.
  */
-import { fillUnsupported, MANIFEST_SCHEMA_VERSION, type ManifestCapability, type ProviderManifest } from '@kiorex/pay-contract';
+import { fillUnsupported, MANIFEST_SCHEMA_VERSION, type ManifestCapability, type ProviderManifest } from '@kiorly/pay-contract';
 
 const capabilities: ManifestCapability[] = [
   { id: 'hosted_checkout', evidence: 'FIXTURE_TESTED', notes: 'TODO: endpoint and docs section' },

@@ -2,8 +2,8 @@
  * {{NAME}} adapter: implements the capability ports declared in manifest.ts with the SDK transport (injected fetch, timeouts, safe retries,
  * failure classes, redaction). Runs inside the Kiorly Pay orchestration core only; products never import it.
  */
-import { createHttpTransport, bearerAuth, headerValue, type HttpFetch } from '@kiorex/pay-contract/sdk';
-import type { ProviderAdapter } from '@kiorex/pay-contract';
+import { createHttpTransport, bearerAuth, headerValue, type HttpFetch } from '@kiorly/pay-contract/sdk';
+import type { ProviderAdapter } from '@kiorly/pay-contract';
 import { {{CONST}}_MANIFEST } from './manifest';
 import { {{CAMEL}}CheckoutBody, parse{{PASCAL}}Checkout, parse{{PASCAL}}Event, parse{{PASCAL}}Status, verify{{PASCAL}}Signature, {{CONST}}_SIGNATURE_HEADER } from './wire';
 

@@ -1,4 +1,4 @@
-// Source of truth since @kiorex/pay-contract 1.0.0 (moved from kiorex-platform apps/api/src/common/providers/vendors/fawry.ts); consumers re-export, never copy.
+// Source of truth since @kiorly/pay-contract 1.0.0 (moved from kiorly-marketplace apps/api/src/common/providers/vendors/fawry.ts); consumers re-export, never copy.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { fromMajor, toMajorString } from '../money';
 import type { PspEvent, PspStatus } from './psp-event';
@@ -20,7 +20,7 @@ const major = (minor: number) => toMajorString(minor, 2);
 const eq = (a: string, b: string) => { const x = Buffer.from(a.toLowerCase()); const y = Buffer.from(b.toLowerCase()); return x.length === y.length && timingSafeEqual(x, y); };
 
 export function fawryCheckoutUrl(i: { apiUrl: string; merchantCode: string; secureKey: string; paymentId: string; amountMinor: number; returnUrl: string; webhookUrl: string; language?: 'ar-eg' | 'en-gb' }): { pspRef: string; checkoutUrl: string } {
-  const item = { itemId: 'kiorex-payment', description: 'Kiorex', price: major(i.amountMinor), quantity: '1' };
+  const item = { itemId: 'kiorly-payment', description: 'Kiorly', price: major(i.amountMinor), quantity: '1' };
   const signature = sha(`${i.merchantCode}${i.paymentId}${''}${i.returnUrl}${item.itemId}${item.quantity}${item.price}${i.secureKey}`);
   const chargeRequest = { merchantCode: i.merchantCode, merchantRefNum: i.paymentId, language: i.language ?? 'ar-eg', chargeItems: [item], returnUrl: i.returnUrl, orderWebHookUrl: i.webhookUrl, signature };
   return { pspRef: i.paymentId, checkoutUrl: `${i.apiUrl.replace(/\/+$/, '')}/ECommercePlugin/FawryPay.jsp?chargeRequest=${encodeURIComponent(JSON.stringify(chargeRequest))}` };
@@ -57,8 +57,8 @@ export const fawryRefundBody = (i: { merchantCode: string; secureKey: string; fa
 export function fawryChargeBody(i: { merchantCode: string; secureKey: string; paymentId: string; amountMinor: number; cardToken: string; returnUrl: string; customerProfileId?: string; description?: string }) {
   const amount = major(i.amountMinor); const profile = i.customerProfileId ?? '';
   return {
-    merchantCode: i.merchantCode, merchantRefNum: i.paymentId, ...(profile ? { customerProfileId: profile } : {}), paymentMethod: 'CARD', cardToken: i.cardToken, amount: Number(amount), currencyCode: 'EGP', description: i.description ?? 'Kiorex',
-    chargeItems: [{ itemId: 'kiorex-payment', description: 'Kiorex', price: Number(amount), quantity: 1 }], returnUrl: i.returnUrl,
+    merchantCode: i.merchantCode, merchantRefNum: i.paymentId, ...(profile ? { customerProfileId: profile } : {}), paymentMethod: 'CARD', cardToken: i.cardToken, amount: Number(amount), currencyCode: 'EGP', description: i.description ?? 'Kiorly',
+    chargeItems: [{ itemId: 'kiorly-payment', description: 'Kiorly', price: Number(amount), quantity: 1 }], returnUrl: i.returnUrl,
     signature: sha(`${i.merchantCode}${i.paymentId}${profile}CARD${amount}${i.cardToken}${i.returnUrl}${i.secureKey}`),
   };
 }

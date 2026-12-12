@@ -26,7 +26,7 @@ export function fromMinor(minor: number, decimals = 2): string {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Vendor helpers (moved from kiorex-platform common/providers/vendors/money.ts): exact major strings for vendors that speak major units.
+// Vendor helpers (moved from kiorly-marketplace common/providers/vendors/money.ts): exact major strings for vendors that speak major units.
 // ---------------------------------------------------------------------------------------------------------------------
 /** 15000 -> "150.00" (2 decimals), 1500 -> "1.500" (3 decimals). Exact: pure integer arithmetic. */
 export function toMajorString(minor: number, decimals = 2): string {
