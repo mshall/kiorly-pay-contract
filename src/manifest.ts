@@ -136,7 +136,7 @@ export function checkAdapterConformance(a: ProviderAdapter): { ok: boolean; issu
 /** JSON Schema (2020-12) of the manifest, for non-TypeScript tooling and the control plane UI. The TS validator above is stricter (cross-field rules). */
 export const PROVIDER_MANIFEST_JSON_SCHEMA = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: 'https://kiorex.com/schemas/kiorly-pay/provider-manifest.v1.json',
+  $id: 'https://kiorly.com/schemas/kiorly-pay/provider-manifest.v1.json',
   title: 'Kiorly Pay provider capability manifest v1',
   type: 'object',
   additionalProperties: false,

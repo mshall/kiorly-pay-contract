@@ -1,11 +1,11 @@
 /**
  * {{NAME}} wire format: request bodies, response parsers and signature checks as PURE functions (no network, no secrets held).
  * Build every function from the official documentation and cover it with documentation-derived fixtures. When this adapter is accepted, move
- * this file into @kiorex/pay-contract/src/psp-vendors so it is the single home of the vendor wire format.
+ * this file into @kiorly/pay-contract/src/psp-vendors so it is the single home of the vendor wire format.
  */
 import { createHmac } from 'node:crypto';
-import { constantTimeEqual, timestampWithin } from '@kiorex/pay-contract/sdk';
-import type { Money, PayEvent, PayPaymentState } from '@kiorex/pay-contract';
+import { constantTimeEqual, timestampWithin } from '@kiorly/pay-contract/sdk';
+import type { Money, PayEvent, PayPaymentState } from '@kiorly/pay-contract';
 
 export const {{CONST}}_SIGNATURE_HEADER = 'x-{{ID}}-signature';
 

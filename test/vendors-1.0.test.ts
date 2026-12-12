@@ -70,6 +70,8 @@ describe('Stripe', () => {
     expect(V.verifyStripeSignature({ secret: STRIPE_WHSEC, rawBody: tamper(w).rawBody, header, nowSeconds: t })).toBe(false);
     const rotated = `${header},v1=${'0'.repeat(64)}`; expect(V.verifyStripeSignature({ secret: STRIPE_WHSEC, rawBody: w.rawBody, header: rotated, nowSeconds: t })).toBe(true);
     expect(V.parseStripeEvent(w.rawBody)).toMatchObject({ type: 'payment.captured', amountMinor: 2500, currency: 'USD', paymentId: 'pay_9', eventId: 'stripe_evt_1' });
+    const nw = stripeWebhook(STRIPE_WHSEC, { ...ev, object: { ...ev.object, client_reference_id: undefined, metadata: { kiorly_payment_id: 'pay_9' } } });
+    expect(V.parseStripeEvent(nw.rawBody)).toMatchObject({ paymentId: 'pay_9' });
   });
   it('maps disputes and test/live key prefixes', () => {
     const d = V.parseStripeEvent(JSON.stringify({ id: 'evt_2', type: 'charge.dispute.created', created: t, data: { object: { id: 'dp_1', payment_intent: 'pi_1', amount: 2500, reason: 'fraudulent', evidence_details: { due_by: t + 86400 } } } }));

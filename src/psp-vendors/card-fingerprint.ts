@@ -1,4 +1,4 @@
-// Source of truth since @kiorex/pay-contract 1.0.0 (moved from kiorex-platform apps/api/src/common/providers/vendors/card-fingerprint.ts); consumers re-export, never copy.
+// Source of truth since @kiorly/pay-contract 1.0.0 (moved from kiorly-marketplace apps/api/src/common/providers/vendors/card-fingerprint.ts); consumers re-export, never copy.
 import { createHmac } from 'node:crypto';
 
 /**
@@ -7,7 +7,7 @@ import { createHmac } from 'node:crypto';
  *   STRONG  the vendor sends a stable per-card id (a gateway `card.fingerprint`, a saved-card token id): the same physical card gives the same value everywhere.
  *   WEAK    derived from brand + last four + issuer (Paymob reports masked data only): many cards share it, so it is NOT used as a signal unless ops opt in (acceptWeakFingerprint).
  * The value stored is HMAC-SHA256(pepper, "<psp>|<kind>|<raw>"): never reversible, never the raw vendor value, never logged. The pepper is a secret by reference
- * (`/kiorex/<env>/payment-fingerprint-pepper`, env PAYMENT_FINGERPRINT_PEPPER); without it no fingerprint is produced (null), so nothing weak is invented.
+ * (the per-environment payment-fingerprint-pepper secret, env PAYMENT_FINGERPRINT_PEPPER); without it no fingerprint is produced (null), so nothing weak is invented.
  */
 export interface CardFingerprint { hash: string; strength: 'STRONG' | 'WEAK' }
 export function cardFingerprint(i: { psp: string; pepper: string; stable?: string | null; brand?: string | null; last4?: string | null; issuer?: string | null }): CardFingerprint | null {

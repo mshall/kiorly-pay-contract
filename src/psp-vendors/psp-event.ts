@@ -1,4 +1,4 @@
-// Source of truth since @kiorex/pay-contract 1.0.0 (moved from kiorex-platform apps/api/src/common/providers/vendors/psp-event.ts); consumers re-export, never copy.
+// Source of truth since @kiorly/pay-contract 1.0.0 (moved from kiorly-marketplace apps/api/src/common/providers/vendors/psp-event.ts); consumers re-export, never copy.
 /**
  * The vendor-neutral PSP event every adapter produces from a VERIFIED webhook (or from a status poll). Amounts are integer minor units of the payment currency.
  * `eventId` must be unique per vendor event AND per state change (two partial refunds of one payment carry two ids), because Pay dedupes on it (WebhookReceipt).

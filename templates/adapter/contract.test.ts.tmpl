@@ -4,12 +4,12 @@
  * NOT_EXERCISED reason when the references do not resolve. Only a sandbox run can justify SANDBOX_VERIFIED.
  */
 import { describe, expect, it } from 'vitest';
-import { checkAdapterConformance, validateManifest } from '@kiorex/pay-contract';
+import { checkAdapterConformance, validateManifest } from '@kiorly/pay-contract';
 import { create{{PASCAL}}Adapter } from './adapter';
 
 describe('{{NAME}} adapter', () => {
   const adapter = create{{PASCAL}}Adapter({ fetch: async () => ({ ok: true, status: 200, text: async () => '{}' }) });
   it('ports match the manifest', () => { expect(checkAdapterConformance(adapter).issues.filter((i) => i.path.startsWith('ports'))).toEqual([]); });
   it('manifest validates (fails until the official docs link and TODOs are filled)', () => { expect(validateManifest(adapter.manifest).issues).toEqual([]); });
-  // Next: write a ContractDriver (see @kiorex/pay-contract/testkit referenceContractDriver) and call defineProviderContractSuite({ describe, it }, driver).
+  // Next: write a ContractDriver (see @kiorly/pay-contract/testkit referenceContractDriver) and call defineProviderContractSuite({ describe, it }, driver).
 });

@@ -1,5 +1,5 @@
 /**
- * Kiorly Pay: the shared payment adapter contract (one definition for kiorex-platform Pay and the Clinic billing).
+ * Kiorly Pay: the shared payment adapter contract (one definition for kiorly-marketplace Pay and the Clinic billing).
  *
  * Principle: Kiorly provides software (orchestration, routing, matching, reporting). Licensed payment partners process and settle funds.
  * Nothing in this package moves, holds or settles money, and nothing here opens a network connection: adapters receive an injected `fetch`
@@ -36,7 +36,7 @@ export interface PayCardFacts {
 
 /**
  * The vendor-neutral event every adapter produces from a VERIFIED webhook, IPN row or status poll.
- * Wire-compatible with kiorex-platform `PspEvent`. `eventId` is unique per vendor event AND per state change (hosts dedupe on it).
+ * Wire-compatible with kiorly-marketplace `PspEvent`. `eventId` is unique per vendor event AND per state change (hosts dedupe on it).
  */
 export interface PayEvent {
   eventId: string;

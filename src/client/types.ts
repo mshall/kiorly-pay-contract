@@ -1,6 +1,6 @@
 /**
- * Product payment API types (Kiorly Pay product API v1, served by the orchestration core in kiorex-platform, WS2).
- * Base: `/api/v1/kiorly-pay/v1` (the platform's global prefix `api/v1`, then `kiorly-pay/v1`). The OpenAPI lives in @kiorex/contracts
+ * Product payment API types (Kiorly Pay product API v1, served by the orchestration core in kiorly-marketplace, WS2).
+ * Base: `/api/v1/kiorly-pay/v1` (the platform's global prefix `api/v1`, then `kiorly-pay/v1`). The OpenAPI lives in @kiorly/contracts
  * (openapi/kiorly-pay.v1.openapi.json). Products send method FAMILIES and a merchant reference; they never name a provider or hold provider credentials.
  */
 import type { CheckoutAction, MethodFamily, Instructions } from '../methods';
@@ -19,7 +19,7 @@ export type Channel = 'web' | 'ios' | 'android' | 'pos';
 export const PAY_API_ID_PATTERN = /^[A-Za-z0-9_.:-]{1,120}$/;
 export const SUBJECT_TYPE_PATTERN = /^[A-Za-z_]{2,40}$/;
 
-/** Method families the API accepts today (1.1.0, aligned with kiorex-platform). */
+/** Method families the API accepts today (1.1.0, aligned with kiorly-marketplace). */
 export const SERVED_METHOD_FAMILIES = ['card', 'wallet', 'cash_reference', 'bank_transfer', 'qr', 'bnpl', 'pos'] as const satisfies readonly MethodFamily[];
 export type ServedMethodFamily = (typeof SERVED_METHOD_FAMILIES)[number];
 /** 1.0.0 callers may still pass `{ family }`; the client sends the plain family string. */
@@ -76,11 +76,19 @@ export interface CancelRequest { orgId: string }
 export interface CreateRefundRequest { orgId: string; /** Absent = the full refundable amount. */ amountMinor?: number; reason: string }
 export interface RefundView { id: string; paymentId: string; amountMinor: number; status: RefundStatus; currency?: string; reason?: string; createdAt?: string }
 /** Who a saved method belongs to: a patient (Passport subject; active grant required) or the organisation billed (SaaS model C). Exactly one. */
-export type CustomerRef = { kiorexPatientRef: string; orgRef?: never } | { orgRef: string; kiorexPatientRef?: never };
+export type CustomerRef =
+  | { kiorlyPatientRef: string; kiorexPatientRef?: string; orgRef?: never }
+  /** @deprecated 1.4.0: legacy wire name; use kiorlyPatientRef. The client sends both until the API drops the old one. */
+  | { kiorexPatientRef: string; kiorlyPatientRef?: string; orgRef?: never }
+  | { orgRef: string; kiorlyPatientRef?: never; kiorexPatientRef?: never };
 export interface SavedMethodView { id: string; methodFamily: ServedMethodFamily; brand?: string | null; last4?: string | null; expMonth?: number | null; expYear?: number | null; mitAllowed: boolean; status: 'ACTIVE' | 'REQUIRES_REAUTH' | 'EXPIRED' | 'REVOKED'; createdAt: string }
 export interface SavedMethodList { savedMethods: SavedMethodView[] }
 /** Owner filter for listSavedMethods: the patient or the billed organisation. */
-export type SavedMethodOwnerQuery = { kiorexPatientRef: string } | { payerOrgRef: string };
+export type SavedMethodOwnerQuery =
+  | { kiorlyPatientRef: string; kiorexPatientRef?: string }
+  /** @deprecated 1.4.0: legacy wire name; use kiorlyPatientRef. */
+  | { kiorexPatientRef: string; kiorlyPatientRef?: string }
+  | { payerOrgRef: string };
 export interface ChargeSavedMethodRequest { orgId: string; customer?: CustomerRef; amount: Money; /** MIT needs recorded MIT consent (409 MIT_CONSENT_MISSING). */ initiator: 'CIT' | 'MIT'; subject: { type: string; id: string } }
 export interface RevokeSavedMethodRequest { orgId: string; customer?: CustomerRef }
 export interface CreatePaymentLinkRequest { merchantRef: MerchantRefInput; subject: { type: string; id: string }; amount: Money; method?: MethodInput; /** 300 to 2592000 seconds. */ expiresInSec?: number }
@@ -89,7 +97,7 @@ export interface PaymentLinkView { id: string; url: string; qr: { kind: 'PROVIDE
 
 /** Error envelope of the product API. NO_ELIGIBLE_PROVIDER carries decisionId and per-candidate reasons (never account names). */
 export interface PayApiErrorBody { code: string; message?: string; failureClass?: FailureClass; decisionId?: string; candidates?: { reasons: string[] }[]; details?: Record<string, unknown>; correlationId?: string }
-/** The codes the served API returns, by HTTP status (401 also carries HMAC_* guard codes). Mirrors @kiorex/contracts 1.52.0. */
+/** The codes the served API returns, by HTTP status (401 also carries HMAC_* guard codes). Mirrors @kiorly/contracts 1.52.0. */
 export const PAY_API_ERROR_CODES_BY_STATUS = {
   400: ['IDEMPOTENCY_KEY_REQUIRED', 'INVALID_AMOUNT', 'UNSUPPORTED_CURRENCY', 'INVALID_QUERY', 'REFUND_EXCEEDS_CAPTURE', 'PARTIAL_REFUND_NOT_SUPPORTED'],
   401: ['PRODUCT_KEY_REQUIRED', 'UNKNOWN_PRODUCT_KEY', 'NONCE_REUSED'],

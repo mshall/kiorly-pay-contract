@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kiorex.com/schemas/kiorly-pay/provider-manifest.v1.json",
+  "$id": "https://kiorly.com/schemas/kiorly-pay/provider-manifest.v1.json",
   "title": "Kiorly Pay provider capability manifest v1",
   "type": "object",
   "additionalProperties": false,

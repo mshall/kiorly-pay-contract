@@ -1,6 +1,6 @@
 /**
  * Canonical payment domain (mandate section 9): provider-independent types and explicit state machines. Pure types and transition tables;
- * persistence, ids and posting belong to the orchestration core (WS2, kiorex-platform). Internal ids are always separate from provider ids,
+ * persistence, ids and posting belong to the orchestration core (WS2, kiorly-marketplace). Internal ids are always separate from provider ids,
  * and every attempt keeps the provider, account, adapter version, merchant account, configuration version and routing decision it ran with.
  */
 import type { FailureClass } from './failure';

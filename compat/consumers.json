@@ -1,7 +1,7 @@
 {
-  "$comment": "Every repo that must pin @kiorex/pay-contract. Paths are relative to the workspace root (kiorex-v2). `required: false` = not yet a consumer (reported as MISSING, a warning, until WS5 adopts it).",
+  "$comment": "Every repo that must pin @kiorly/pay-contract. Paths are relative to the workspace root (the workspace folder). `required: false` = not yet a consumer (reported as MISSING, a warning, until WS5 adopts it).",
   "consumers": [
-    { "name": "kiorex-platform api", "packageJson": "kiorex-platform/apps/api/package.json", "required": true },
+    { "name": "marketplace api", "packageJson": "kiorex-platform/apps/api/package.json", "required": true },
     { "name": "Kiorly Clinic api", "packageJson": "clinics-management/apps/api/package.json", "required": true },
     { "name": "Kiorly Pharmacy api", "packageJson": "kiorly-pharmacy/apps/api/package.json", "required": true },
     { "name": "Kiorly Lab api", "packageJson": "kiorly-lab/apps/api/package.json", "required": true },

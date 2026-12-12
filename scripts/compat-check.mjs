@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * kiorly-pay-compat: @kiorex/pay-contract version drift and compatibility check (CI-ready, exits 1 on any incompatibility).
+ * kiorly-pay-compat: @kiorly/pay-contract version drift and compatibility check (CI-ready, exits 1 on any incompatibility).
  *
  *   Consumer CI (run inside a consumer repo, after npm ci):
  *     kiorly-pay-compat --package apps/api/package.json [--require ^1.0.0]
- *     - the dependency must be pinned to ONE exact version (vendored tarball file:...kiorex-pay-contract-X.Y.Z.tgz or an exact semver), never a range;
+ *     - the dependency must be pinned to ONE exact version (vendored tarball file:...kiorly-pay-contract-X.Y.Z.tgz or an exact semver), never a range;
  *     - the installed node_modules version must equal the pinned version (stale lockfile = drift);
  *     - the pinned version must satisfy --require (default: the installed package's own supported majors and minimum).
  *
- *   Workspace (run from kiorex-pay-contract, siblings checked out next to it):
+ *   Workspace (run from kiorly-pay-contract, siblings checked out next to it):
  *     kiorly-pay-compat --workspace .. [--consumers compat/consumers.json] [--json]
  *     - every listed consumer must pin a version with the same major as this package and >= its minimum; a different version than the current
  *       one is reported as BEHIND (warning, exit 0) unless --strict.
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const argv = process.argv.slice(2); const flag = (n) => argv.includes(`--${n}`); const opt = (n) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : undefined; };
 const here = dirname(fileURLToPath(import.meta.url)); const self = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
-const PKG = '@kiorex/pay-contract';
+const PKG = '@kiorly/pay-contract';
 const policy = self.kiorlyPay?.compat ?? { supportedMajors: [Number(self.version.split('.')[0])], minimum: self.version };
 
 export const parseSemver = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/.exec(v ?? ''); return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null; };
@@ -29,7 +29,7 @@ export const satisfiesCaret = (v, range) => { const r = parseSemver(range.replac
 /** The version a dependency spec pins, or why it does not pin one. */
 export function pinnedVersion(spec) {
   if (typeof spec !== 'string' || !spec) return { error: 'MISSING' };
-  const tgz = /kiorex-pay-contract-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/.exec(spec); if (tgz) return { version: tgz[1], kind: 'tarball' };
+  const tgz = /kiorly-pay-contract-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/.exec(spec); if (tgz) return { version: tgz[1], kind: 'tarball' };
   if (parseSemver(spec)) return { version: spec, kind: 'exact' };
   return { error: `NOT_PINNED (${spec}): pin one exact version or the vendored tarball` };
 }
@@ -54,7 +54,7 @@ function workspace(root) {
   });
   const bad = rows.filter((r) => r.status === 'INCOMPATIBLE' || (flag('strict') && r.status === 'BEHIND'));
   if (flag('json')) console.log(JSON.stringify({ current: self.version, policy, rows }, null, 2));
-  else { console.log(`@kiorex/pay-contract ${self.version} (supported majors ${policy.supportedMajors.join(',')}, minimum ${policy.minimum})`); for (const r of rows) console.log(`${r.status.padEnd(12)} ${r.name.padEnd(24)} ${(r.pinned ?? '-').padEnd(8)} ${r.why ?? ''}`); }
+  else { console.log(`@kiorly/pay-contract ${self.version} (supported majors ${policy.supportedMajors.join(',')}, minimum ${policy.minimum})`); for (const r of rows) console.log(`${r.status.padEnd(12)} ${r.name.padEnd(24)} ${(r.pinned ?? '-').padEnd(8)} ${r.why ?? ''}`); }
   process.exit(bad.length ? 1 : 0);
 }
 
