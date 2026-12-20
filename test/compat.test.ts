@@ -24,7 +24,7 @@ describe('version policy and drift check', () => {
     pkgAt('a', `file:../vendor/kiorly-pay-contract-${CUR}.tgz`); pkgAt('b', 'file:../vendor/kiorly-pay-contract-0.2.0.tgz'); pkgAt('f', 'file:../vendor/kiorly-pay-contract-1.0.0.tgz'); pkgAt('c', '^1.0.0'); pkgAt('d');
     const cfg = (cs: object[]) => { const p = join(ws, `consumers-${Math.random()}.json`); writeFileSync(p, JSON.stringify({ consumers: cs })); return p; };
     const bad = run(['--workspace', ws, '--consumers', cfg([{ name: 'a', packageJson: 'a/package.json', required: true }, { name: 'b', packageJson: 'b/package.json', required: true }, { name: 'c', packageJson: 'c/package.json', required: true }, { name: 'd', packageJson: 'd/package.json', required: false }, { name: 'f', packageJson: 'f/package.json', required: true }])]);
-    expect(bad.code).toBe(1); expect(bad.out).toMatch(/OK +a/); expect(bad.out).toMatch(/INCOMPATIBLE +b .*major 0/); expect(bad.out).toMatch(/INCOMPATIBLE +c .*NOT_PINNED/); expect(bad.out).toMatch(/MISSING +d/); if (CUR !== '1.0.0') expect(bad.out).toMatch(/BEHIND +f/);
+    expect(bad.code).toBe(1); expect(bad.out).toMatch(/OK +a/); expect(bad.out).toMatch(/INCOMPATIBLE +b .*major 0/); expect(bad.out).toMatch(/INCOMPATIBLE +c .*NOT_PINNED/); expect(bad.out).toMatch(/MISSING +d/); expect(bad.out).toMatch(/INCOMPATIBLE +f .*major 1/);
     const good = run(['--workspace', ws, '--consumers', cfg([{ name: 'a', packageJson: 'a/package.json', required: true }, { name: 'd', packageJson: 'd/package.json', required: false }])]);
     expect(good.code).toBe(0);
   });

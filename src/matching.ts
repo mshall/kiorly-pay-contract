@@ -2,7 +2,7 @@
  * Automated invoice matching: pair what the money side says (IPN rows, vendor settlement lines, receipts) with what the books say (Clinic invoices, SaaS invoices, Kiorly ledger lines).
  * Pure scoring; hosts persist results and run the human review queue. A match is applied automatically ONLY when it is exact and unambiguous; everything else goes to a person.
  */
-export type MatchTargetKind = 'CLINIC_INVOICE' | 'SAAS_INVOICE' | 'KIORLY_LEDGER' | /** @deprecated 1.4.0: legacy value, use KIORLY_LEDGER. */ 'KIOREX_LEDGER' | 'HOME_VISIT' | 'FRONT_DESK';
+export type MatchTargetKind = 'CLINIC_INVOICE' | 'SAAS_INVOICE' | 'KIORLY_LEDGER' | 'HOME_VISIT' | 'FRONT_DESK';
 export interface MatchTarget { id: string; kind: MatchTargetKind; reference: string; amountMinor: number; currency: string; /** Already paid in full (or fully matched): never offered again. */ settled?: boolean; dueAt?: string; issuedAt?: string; payerName?: string; branchId?: string; organisationId?: string; /** Amount already matched against it (partial payments). */ matchedMinor?: number }
 export type MatchSource = 'IPN' | 'SETTLEMENT' | 'RECEIPT' | 'WEBHOOK';
 export interface MatchSignal { id: string; source: MatchSource; reference?: string; amountMinor: number; currency: string; occurredAt: string; payerName?: string; pspRef?: string; organisationId?: string }

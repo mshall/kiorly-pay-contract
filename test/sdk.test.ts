@@ -58,7 +58,7 @@ describe('redaction, signatures, rate limit, correlation', () => {
     expect(maskPans('card 4111 1111 1111 1111 ok')).toBe('card ****1111 ok'); expect(maskPans('order 1234567890123')).toBe('order 1234567890123');
     const r = redact({ is_auth: true, api_key: 'k', nested: { cvv: '123', pan: '5123456789012346', note: 'x test_only_abc_secret y' }, list: [{ token: 't' }] }, { knownSecrets: ['test_only_abc_secret'] });
     expect(r).toEqual({ is_auth: true, api_key: '[REDACTED]', nested: { pan: '********2346', note: 'x [REDACTED] y' }, list: [{ token: '[REDACTED]' }] });
-    expect(redactHeaders({ authorization: 'Bearer x', 'x-kiorex-product-key': 'pk', accept: 'a' })).toEqual({ authorization: '[REDACTED]', 'x-kiorex-product-key': '[REDACTED]', accept: 'a' });
+    expect(redactHeaders({ authorization: 'Bearer x', 'x-kiorly-product-key': 'pk', accept: 'a' })).toEqual({ authorization: '[REDACTED]', 'x-kiorly-product-key': '[REDACTED]', accept: 'a' });
     const cyc: Record<string, unknown> = { a: 1 }; cyc.self = cyc; expect(redact(cyc)).toEqual({ a: 1, self: '[Circular]' });
   });
   it('verifies HMAC under any active secret (rotation) and refuses others; replay guard admits once', async () => {

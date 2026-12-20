@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PAY_API_ID_PATTERN, SUBJECT_TYPE_PATTERN, createPayClient, PAY_API_ERROR_CODES, PAY_API_ERROR_CODES_BY_STATUS, fulfilmentDecision, KIORLY_PAY_API_BASE_PATH, nextPollDelayMs, onReturnFromProvider, PayApiError, planUiStep, type ControlPlaneSigner } from '../src/client';
 
 const signerCalls: Parameters<ControlPlaneSigner>[0][] = [];
-const signer: ControlPlaneSigner = (i) => { signerCalls.push(i); return { headers: { 'X-Kiorex-Product-Key': i.productKey, 'X-Kiorly-Timestamp': '1', 'X-Kiorly-Nonce': 'n', 'X-Kiorly-Signature': `sig:${i.method}:${i.path}:${i.body ?? ''}` } }; };
+const signer: ControlPlaneSigner = (i) => { signerCalls.push(i); return { headers: { 'X-Kiorly-Product-Key': i.productKey, 'X-Kiorly-Timestamp': '1', 'X-Kiorly-Nonce': 'n', 'X-Kiorly-Signature': `sig:${i.method}:${i.path}:${i.body ?? ''}` } }; };
 
 describe('product client SDK', () => {
   it('signs method + path (no query) + body with the injected control-plane signer, sends Idempotency-Key on POST only', async () => {
@@ -64,7 +64,7 @@ describe('product client SDK', () => {
     await c.revokeSavedMethod('sm_1', { orgId: 'o' }, { idempotencyKey: 'revoke-sm_1-0001' });
     await c.deleteSavedMethod('sm_1', 'o', { idempotencyKey: 'revoke-sm_1-0002' });
     expect(seen.map((x) => `${x.method} ${x.url.replace(base, '')}`)).toEqual([
-      'POST /payment-links', 'GET /payment-links/pl_1?orgId=o', 'POST /payment-links/pl_1/cancel', 'GET /saved-methods?orgId=o&kiorlyPatientRef=kxpr_01&kiorexPatientRef=kxpr_01',
+      'POST /payment-links', 'GET /payment-links/pl_1?orgId=o', 'POST /payment-links/pl_1/cancel', 'GET /saved-methods?orgId=o&kiorlyPatientRef=kxpr_01',
       'POST /saved-methods/sm_1/charges', 'POST /saved-methods/sm_1/revoke', 'POST /saved-methods/sm_1/revoke',
     ]);
     expect(JSON.parse(seen[0]!.body!).method).toBe('card');
@@ -72,16 +72,13 @@ describe('product client SDK', () => {
     expect(PAY_API_ERROR_CODES_BY_STATUS[503]).toEqual(['PAY_ENVIRONMENT_REFUSED']); expect(PAY_API_ERROR_CODES).toContain('MIT_CONSENT_MISSING');
   });
 
-  it('1.4.0: the patient reference alias is read from either name and sent under both', async () => {
+  it('2.0.0: the patient reference is sent under the Kiorly name only', async () => {
     const seen: { url: string; body?: string }[] = [];
     const c = createPayClient({ baseUrl: 'https://api.kiorly.test', productKey: 'k', productSecret: 's', signer, fetch: async (url, init) => { seen.push({ url, body: init.body }); return { status: 200, text: async () => '{}' }; } });
-    await c.listSavedMethods('o', { kiorexPatientRef: 'p1' });
+    await c.listSavedMethods('o', { kiorlyPatientRef: 'p1' });
     expect(seen[0]!.url).toContain('kiorlyPatientRef=p1');
-    expect(seen[0]!.url).toContain('kiorexPatientRef=p1');
     const req = { orgId: 'o', amount: { amountMinor: 900, currency: 'EGP' }, initiator: 'CIT' as const, subject: { type: 'x', id: '1' } };
     await c.chargeSavedMethod('sm_1', { ...req, customer: { kiorlyPatientRef: 'p2' } }, { idempotencyKey: 'charge-sm_1-0001' });
-    await c.chargeSavedMethod('sm_1', { ...req, customer: { kiorexPatientRef: 'p3' } }, { idempotencyKey: 'charge-sm_1-0002' });
-    expect(JSON.parse(seen[1]!.body!).customer).toEqual({ kiorlyPatientRef: 'p2', kiorexPatientRef: 'p2' });
-    expect(JSON.parse(seen[2]!.body!).customer).toEqual({ kiorlyPatientRef: 'p3', kiorexPatientRef: 'p3' });
+    expect(JSON.parse(seen[1]!.body!).customer).toEqual({ kiorlyPatientRef: 'p2' });
   });
 });

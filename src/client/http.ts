@@ -47,13 +47,6 @@ export function createPayClient(o: PayClientOptions) {
       return json as T;
     } finally { clearTimeout(t); }
   }
-  /** Additive alias: the patient reference travels under both the new and the legacy wire name until the API drops the old one. */
-  const bothPatientRefs = <T extends object>(o: T): T => {
-    const r = o as { kiorlyPatientRef?: string; kiorexPatientRef?: string };
-    const ref = r.kiorlyPatientRef ?? r.kiorexPatientRef;
-    return ref === undefined ? o : { ...o, kiorlyPatientRef: ref, kiorexPatientRef: ref };
-  };
-  const withCustomer = <T extends { customer?: object }>(x: T): T => (x.customer ? { ...x, customer: bothPatientRefs(x.customer) } : x);
   const q = (x: Record<string, string | number | undefined>) => Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => `${enc(k)}=${enc(String(v))}`).join('&');
   const fam = (m: MethodInput) => (typeof m === 'string' ? m : m.family);
   const withMethod = <T extends { method?: MethodInput }>(x: T) => (x.method === undefined ? x : { ...x, method: fam(x.method) });
@@ -66,9 +59,9 @@ export function createPayClient(o: PayClientOptions) {
     cancelIntent: (id: string, x: CancelRequest, c?: CallOptions) => call<PaymentIntentView>('POST', `/payment-intents/${enc(id)}/cancel`, x, c),
     createRefund: (intentId: string, x: CreateRefundRequest, c?: CallOptions) => call<RefundView>('POST', `/payment-intents/${enc(intentId)}/refunds`, x, c),
     getRefund: (id: string, orgId: string) => call<RefundView>('GET', `/refunds/${enc(id)}?${q({ orgId })}`),
-    listSavedMethods: (orgId: string, owner: SavedMethodOwnerQuery) => call<SavedMethodList>('GET', `/saved-methods?${q({ orgId, ...bothPatientRefs(owner) })}`),
-    chargeSavedMethod: (id: string, x: ChargeSavedMethodRequest, c?: CallOptions) => call<PaymentIntentView>('POST', `/saved-methods/${enc(id)}/charges`, withCustomer(x), c),
-    revokeSavedMethod: (id: string, x: RevokeSavedMethodRequest, c?: CallOptions) => call<SavedMethodView>('POST', `/saved-methods/${enc(id)}/revoke`, withCustomer(x), c),
+    listSavedMethods: (orgId: string, owner: SavedMethodOwnerQuery) => call<SavedMethodList>('GET', `/saved-methods?${q({ orgId, ...owner })}`),
+    chargeSavedMethod: (id: string, x: ChargeSavedMethodRequest, c?: CallOptions) => call<PaymentIntentView>('POST', `/saved-methods/${enc(id)}/charges`, x, c),
+    revokeSavedMethod: (id: string, x: RevokeSavedMethodRequest, c?: CallOptions) => call<SavedMethodView>('POST', `/saved-methods/${enc(id)}/revoke`, x, c),
     /** @deprecated 1.3.0: the server revokes with POST /saved-methods/{id}/revoke; this calls revokeSavedMethod. */
     deleteSavedMethod: (id: string, orgId: string, c?: CallOptions) => call<SavedMethodView>('POST', `/saved-methods/${enc(id)}/revoke`, { orgId }, c),
     createPaymentLink: (x: CreatePaymentLinkRequest, c?: CallOptions) => call<PaymentLinkView>('POST', '/payment-links', withMethod(x), c),

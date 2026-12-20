@@ -3,6 +3,21 @@
 Semver. Breaking = major (removed or renamed export, changed meaning of a field, narrower accepted input). Additive = minor. Fix = patch.
 `npm run api:check` enforces it against `api/surface.json`. Release recipe: `docs/VERSIONING.md`.
 
+## 2.0.0 (BREAKING: legacy-name aliases removed, Kiorly names only)
+
+Founder rule: Kiorly names only, nothing old is read or written, no alias window. Every 1.4.0 dual-name bridge is removed. Producers and consumers upgrade together.
+
+| Old (1.4.0, accepted or written alongside the new name) | New (2.0.0, only form) |
+|---|---|
+| `kiorexPatientRef` on `CustomerRef` / `SavedMethodOwnerQuery` (accepted, and sent next to `kiorlyPatientRef`) | `kiorlyPatientRef` only; the client no longer adds or reads the old field or query parameter |
+| `MatchTargetKind` value `KIOREX_LEDGER` | `KIORLY_LEDGER` |
+| Stripe metadata `kiorex_payment_id` (written and read) | `kiorly_payment_id` only (a payment object that carries only the old key falls back to `client_reference_id`, otherwise is unmatched) |
+| Stripe refund metadata `kiorex_refund_id` (written) | `kiorly_refund_id` only |
+| Test/doc header spelling `X-Kiorex-Product-Key` (the signer is injected by the consumer, so no runtime code changed) | `X-Kiorly-Product-Key` |
+
+- `PAY_CONTRACT_VERSION` 2.0.0, `PAY_CONTRACT_MAJOR` 2, `kiorlyPay.compat` supports major 2 only (minimum 2.0.0). `api/surface.json` baseline updated for the major (type-only removals; no runtime export removed).
+- Operational note: Stripe payments created before this release keep only the old metadata key on their PaymentIntent; reconcile or drain them before the consumers switch, because webhooks for those intents will no longer match by metadata.
+
 ## 1.4.0 (12 Dec 2026, brand rename)
 
 The package is now `@kiorly/pay-contract` (tarball `kiorly-pay-contract-<version>.tgz`; GitHub `mshall/kiorly-pay-contract`). Exports, subpaths and behaviour are unchanged; consumers change the dependency name and the vendored tarball path together.

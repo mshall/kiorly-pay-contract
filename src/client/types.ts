@@ -77,17 +77,13 @@ export interface CreateRefundRequest { orgId: string; /** Absent = the full refu
 export interface RefundView { id: string; paymentId: string; amountMinor: number; status: RefundStatus; currency?: string; reason?: string; createdAt?: string }
 /** Who a saved method belongs to: a patient (Passport subject; active grant required) or the organisation billed (SaaS model C). Exactly one. */
 export type CustomerRef =
-  | { kiorlyPatientRef: string; kiorexPatientRef?: string; orgRef?: never }
-  /** @deprecated 1.4.0: legacy wire name; use kiorlyPatientRef. The client sends both until the API drops the old one. */
-  | { kiorexPatientRef: string; kiorlyPatientRef?: string; orgRef?: never }
-  | { orgRef: string; kiorlyPatientRef?: never; kiorexPatientRef?: never };
+  | { kiorlyPatientRef: string; orgRef?: never }
+  | { orgRef: string; kiorlyPatientRef?: never };
 export interface SavedMethodView { id: string; methodFamily: ServedMethodFamily; brand?: string | null; last4?: string | null; expMonth?: number | null; expYear?: number | null; mitAllowed: boolean; status: 'ACTIVE' | 'REQUIRES_REAUTH' | 'EXPIRED' | 'REVOKED'; createdAt: string }
 export interface SavedMethodList { savedMethods: SavedMethodView[] }
 /** Owner filter for listSavedMethods: the patient or the billed organisation. */
 export type SavedMethodOwnerQuery =
-  | { kiorlyPatientRef: string; kiorexPatientRef?: string }
-  /** @deprecated 1.4.0: legacy wire name; use kiorlyPatientRef. */
-  | { kiorexPatientRef: string; kiorlyPatientRef?: string }
+  | { kiorlyPatientRef: string }
   | { payerOrgRef: string };
 export interface ChargeSavedMethodRequest { orgId: string; customer?: CustomerRef; amount: Money; /** MIT needs recorded MIT consent (409 MIT_CONSENT_MISSING). */ initiator: 'CIT' | 'MIT'; subject: { type: string; id: string } }
 export interface RevokeSavedMethodRequest { orgId: string; customer?: CustomerRef }
