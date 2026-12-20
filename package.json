@@ -1,6 +1,6 @@
 {
   "name": "@kiorly/pay-contract",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Kiorly Pay contract and Provider Adapter SDK: capability ports, provider manifest schema, canonical payment domain and state machines, ISO 4217 money, failure classes, SDK utilities (transport, auth, signatures, retry classification, rate limits, redaction, correlation), the only home of vendor wire formats (Paymob, Fawry, Stripe), a provider contract test kit with webhook simulator and fixtures, a synthetic reference provider, the product client SDK and an adapter scaffold. No network on its own, no credentials, no runtime dependencies.",
   "license": "UNLICENSED",
   "private": false,
@@ -129,9 +129,9 @@
   "kiorlyPay": {
     "compat": {
       "supportedMajors": [
-        1
+        2
       ],
-      "minimum": "1.0.0"
+      "minimum": "2.0.0"
     }
   }
 }

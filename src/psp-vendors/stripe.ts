@@ -9,7 +9,7 @@ import type { PspEvent, PspStatus } from './psp-event';
  *             hosted page = session.url (the card is typed on checkout.stripe.com: cards never touch Kiorly servers, SAQ-A)
  *   webhook:  `Stripe-Signature: t=<unix>,v1=<hex HMAC-SHA256(whsec, "<t>.<rawBody>")>` (several v1 allowed during secret rotation), tolerance 300 s by default.
  *   refund:   POST /v1/refunds { payment_intent, amount } Idempotency-Key: refund:<refundId>   capture: POST /v1/payment_intents/<pi>/capture   void: POST /v1/payment_intents/<pi>/cancel
- *   The payment id travels in `client_reference_id` and `payment_intent_data[metadata][kiorly_payment_id]` (the legacy `kiorex_payment_id` is still written and read); Stripe signs the whole body, so it is trusted (unlike Paymob's unsigned merchant_order_id).
+ *   The payment id travels in `client_reference_id` and `payment_intent_data[metadata][kiorly_payment_id]`; Stripe signs the whole body, so it is trusted (unlike Paymob's unsigned merchant_order_id).
  */
 export const stripeAuth = (secretKey: string) => ({ authorization: `Bearer ${secretKey}` });
 
@@ -37,7 +37,7 @@ export function stripeCheckoutForm(i: StripeCheckoutIn): Record<string, string> 
   return {
     mode: 'payment', client_reference_id: i.paymentId, success_url: i.successUrl, cancel_url: i.cancelUrl,
     'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': i.currency.toLowerCase(), 'line_items[0][price_data][unit_amount]': String(i.amountMinor), 'line_items[0][price_data][product_data][name]': 'Kiorly payment',
-    'payment_intent_data[metadata][kiorly_payment_id]': i.paymentId, 'metadata[kiorly_payment_id]': i.paymentId, 'payment_intent_data[metadata][kiorex_payment_id]': i.paymentId, 'metadata[kiorex_payment_id]': i.paymentId,
+    'payment_intent_data[metadata][kiorly_payment_id]': i.paymentId, 'metadata[kiorly_payment_id]': i.paymentId,
     ...(i.capture ? {} : { 'payment_intent_data[capture_method]': 'manual' }),
   };
 }
@@ -45,11 +45,11 @@ export function parseStripeSession(json: any): { pspRef: string; checkoutUrl: st
   if (typeof json?.id !== 'string' || typeof json?.url !== 'string' || !json.url) throw new Error('no session id / url in Stripe response');
   return { pspRef: json.id, checkoutUrl: json.url };
 }
-export const stripeRefundForm = (i: { paymentIntent: string; refundId: string; amountMinor: number }): Record<string, string> => ({ payment_intent: i.paymentIntent, amount: String(i.amountMinor), 'metadata[kiorly_refund_id]': i.refundId, 'metadata[kiorex_refund_id]': i.refundId });
+export const stripeRefundForm = (i: { paymentIntent: string; refundId: string; amountMinor: number }): Record<string, string> => ({ payment_intent: i.paymentIntent, amount: String(i.amountMinor), 'metadata[kiorly_refund_id]': i.refundId });
 export const stripeCaptureForm = (amountMinor: number): Record<string, string> => ({ amount_to_capture: String(amountMinor) });
 
 const iso = (s: unknown) => (typeof s === 'number' && Number.isFinite(s) ? new Date(s * 1000).toISOString() : new Date().toISOString());
-const pid = (o: any): string | undefined => { const v = o?.metadata?.kiorly_payment_id ?? o?.metadata?.kiorex_payment_id ?? o?.client_reference_id; return typeof v === 'string' && v ? v : undefined; };
+const pid = (o: any): string | undefined => { const v = o?.metadata?.kiorly_payment_id ?? o?.client_reference_id; return typeof v === 'string' && v ? v : undefined; };
 
 /** `raw` is a VERIFIED webhook body. Unhandled event types return null (acknowledged, ignored). */
 export function parseStripeEvent(raw: string): PspEvent | null {

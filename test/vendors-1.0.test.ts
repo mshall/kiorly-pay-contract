@@ -62,7 +62,7 @@ describe('Fawry', () => {
 
 describe('Stripe', () => {
   const t = 1764756000;
-  const ev = { id: 'evt_1', type: 'checkout.session.completed', created: t, object: { id: 'cs_1', payment_status: 'paid', amount_total: 2500, currency: 'usd', client_reference_id: 'pay_9', metadata: { kiorex_payment_id: 'pay_9' } } };
+  const ev = { id: 'evt_1', type: 'checkout.session.completed', created: t, object: { id: 'cs_1', payment_status: 'paid', amount_total: 2500, currency: 'usd', client_reference_id: 'pay_9', metadata: { kiorly_payment_id: 'pay_9' } } };
   it('verifies Stripe-Signature within tolerance, with rotation, and refuses stale or tampered bodies', () => {
     const w = stripeWebhook(STRIPE_WHSEC, ev); const header = String(w.headers['stripe-signature']);
     expect(V.verifyStripeSignature({ secret: STRIPE_WHSEC, rawBody: w.rawBody, header, nowSeconds: t + 10 })).toBe(true);
