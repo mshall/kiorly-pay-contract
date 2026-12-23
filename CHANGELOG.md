@@ -3,6 +3,10 @@
 Semver. Breaking = major (removed or renamed export, changed meaning of a field, narrower accepted input). Additive = minor. Fix = patch.
 `npm run api:check` enforces it against `api/surface.json`. Release recipe: `docs/VERSIONING.md`.
 
+## 2.1.0 (additive: payment-level failover guard)
+
+- New `decideNextAttempt`, `attemptProvablyDidNothing`, `retryKeyFor`, types `AttemptView`, `AttemptVerdict`: one in-flight attempt per payment; an UNKNOWN or may-have-charged attempt anywhere in the history means RECONCILE and never another provider; AUTHORIZED/CAPTURED means no new attempt; failover only after provably-not-submitted failures; a same-provider retry reuses the failed attempt's idempotency key. Pure, no storage. Mock-validated only (FIXTURE_TESTED); the orchestration core adopts it in a follow-up.
+
 ## 2.0.0 (BREAKING: legacy-name aliases removed, Kiorly names only)
 
 Founder rule: Kiorly names only, nothing old is read or written, no alias window. Every 1.4.0 dual-name bridge is removed. Producers and consumers upgrade together.

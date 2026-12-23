@@ -1,9 +1,12 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "entries": {
     "index": [
       "AcceptancePort",
       "AttemptOutcome",
+      "AttemptVerdict",
+      "AttemptVerdictKind",
+      "AttemptView",
       "AuthorizationPort",
       "BUSINESS_OPERATING_MODELS",
       "BankIpnAdapter",
@@ -201,6 +204,7 @@
       "assertMinor",
       "assertTransition",
       "assessAttempt",
+      "attemptProvablyDidNothing",
       "b64url",
       "canChargeToken",
       "canTransition",
@@ -215,6 +219,7 @@
       "csvCell",
       "csvObjects",
       "currencyExponent",
+      "decideNextAttempt",
       "defaultWalletConfig",
       "divideRounded",
       "evaluateCapability",
@@ -253,6 +258,7 @@
       "refundableMinor",
       "reportCsv",
       "reportPdfLatin",
+      "retryKeyFor",
       "rollup",
       "rollupTable",
       "safeEqual",

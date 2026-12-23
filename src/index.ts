@@ -21,3 +21,4 @@ export * from './recurring';
 export * from './ports';
 export * from './manifest';
 export { PAY_CONTRACT_VERSION, PAY_CONTRACT_MAJOR } from './version';
+export * from './failover';
