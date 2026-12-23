@@ -5,7 +5,9 @@ Semver. Breaking = major (removed or renamed export, changed meaning of a field,
 
 ## 2.1.0 (additive: payment-level failover guard)
 
-- New `decideNextAttempt`, `attemptProvablyDidNothing`, `retryKeyFor`, types `AttemptView`, `AttemptVerdict`: one in-flight attempt per payment; an UNKNOWN or may-have-charged attempt anywhere in the history means RECONCILE and never another provider; AUTHORIZED/CAPTURED means no new attempt; failover only after provably-not-submitted failures; a same-provider retry reuses the failed attempt's idempotency key. Pure, no storage. Mock-validated only (FIXTURE_TESTED); the orchestration core adopts it in a follow-up.
+- New `decideNextAttempt`, `attemptProvablyDidNothing`, `retryKeyFor`, types `AttemptView`, `AttemptVerdict`: one in-flight attempt per payment; an UNKNOWN or may-have-charged attempt anywhere in the history means RECONCILE and never another provider; AUTHORIZED/CAPTURED means no new attempt; failover only after provably-not-submitted failures; a same-provider retry reuses the failed attempt's idempotency key. Pure, no storage. Mock-validated only (FIXTURE_TESTED).
+- Approved failover policy (data): `ApprovedFailoverPolicy`, `FailoverPair`, `NO_FAILOVER_POLICY` (the default: no failover), `validateFailoverPolicy`, `approvedTargets`. A pair scopes country and method and lists the classes it approves (default DEFINITIVE, PROVIDER_UNAVAILABLE; RETRYABLE only when listed; UNKNOWN, PENDING and every may-have-charged class can never be approved). `decideNextAttempt(history, wanted, { policy, scope, maxSameProviderRetries })` enforces it: a move to another provider needs an approved pair, never to an account already tried, never from UNKNOWN; same-key retries are bounded (default 2).
+- Decision recorded (W65, 23 Dec 2026): RETRYABLE = same provider, same key, no failover by default.
 
 ## 2.0.0 (BREAKING: legacy-name aliases removed, Kiorly names only)
 
