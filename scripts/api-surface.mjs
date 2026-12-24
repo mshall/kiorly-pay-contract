@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Breaking-change detection on the public API surface. Reads the built declaration files (dist/<entry>.d.ts, tsup's final `export { ... }`
- * lists) plus the runtime exports, and compares them with api/surface.json (committed baseline):
+ * Breaking-change detection on the public API surface. Reads the built declaration files (dist/<entry>.d.ts and the files it re-exports with `export *`) plus the runtime exports, and compares them with api/surface.json (committed baseline):
  *   - a removed export without a major bump -> FAIL (breaking change);
  *   - an added export without at least a minor bump -> FAIL (additive change must be versioned);
  *   - --update rewrites the baseline for the current version (do it in the release commit).
@@ -15,13 +14,22 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const entries = Object.keys(pkg.exports).filter((k) => k === '.' || (!k.includes('*') && k !== './package.json')).map((k) => (k === '.' ? 'index' : k.slice(2)));
 const baselinePath = join(root, 'api', 'surface.json');
 
+
+// Declarations are a tree emitted by native tsc (scripts/build-dts.mjs): follow relative `export * from "./x.js"` re-exports.
+function collectDts(file, names, seen) {
+  if (seen.has(file)) return; seen.add(file);
+  const dts = readFileSync(file, 'utf8');
+  for (const m of dts.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}\s*(?:from\s+['"][^'"]+['"])?\s*;?/g)) for (const part of m[1].split(',')) { const n = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()?.trim(); if (n) names.add(n); }
+  for (const m of dts.matchAll(/^export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+([A-Za-z0-9_$]+)/gm)) names.add(m[1]);
+  for (const m of dts.matchAll(/export\s+(?:type\s+)?\*\s+as\s+([A-Za-z0-9_$]+)\s+from/g)) names.add(m[1]);
+  for (const m of dts.matchAll(/export\s+(?:type\s+)?\*\s+from\s+['"](\.{1,2}\/[^'"]+)\.js['"]/g)) collectDts(join(dirname(file), `${m[1]}.d.ts`), names, seen);
+}
+
 async function current() {
   const out = {};
   for (const e of entries) {
-    const dts = readFileSync(join(root, 'dist', `${e}.d.ts`), 'utf8');
     const names = new Set();
-    for (const m of dts.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}\s*;?/g)) for (const part of m[1].split(',')) { const n = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()?.trim(); if (n) names.add(n); }
-    for (const m of dts.matchAll(/^export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+([A-Za-z0-9_$]+)/gm)) names.add(m[1]);
+    collectDts(join(root, 'dist', `${e}.d.ts`), names, new Set());
     const mod = await import(pathToFileURL(join(root, 'dist', `${e}.js`)).href);
     for (const k of Object.keys(mod)) names.add(k);
     out[e] = [...names].sort();
