@@ -3,6 +3,12 @@
 Semver. Breaking = major (removed or renamed export, changed meaning of a field, narrower accepted input). Additive = minor. Fix = patch.
 `npm run api:check` enforces it against `api/surface.json`. Release recipe: `docs/VERSIONING.md`.
 
+## 2.2.0 (additive: payer binding, replay and error classification for payment links, AH-C1)
+
+- `CreatePaymentLinkRequest` gains optional `payer: { sub }` and `exclusive`; `PaymentLinkView` gains optional `intentId`, `payer`, `replayed`. A 2.1.0 caller keeps working: nothing is required and nothing changed meaning.
+- New `PAY_ERROR_CODES` (the codes the owner answers: `LINK_PAYER_CONFLICT`, `LINK_SUBJECT_BUSY`, `IDEMPOTENCY_KEY_REUSED`, `PAY_OWNER_UNAVAILABLE`, `PAYMENT_STATE_UNKNOWN`, `PAY_CLAIM_NOT_FOUND`, `PAY_CLAIM_CONFLICT`, `PAY_CLAIM_BAD_INPUT`, `FEATURE_DISABLED`, `LINK_NOT_FOUND`, `PAYMENT_NOT_FOUND`, `NOT_AUTHORIZED`) and `classifyPayError(status, code)` -> `FAIL_CLOSED | RETRY_SAME_KEY | CONFLICT | STOP`, so no product re-implements status handling (a 404 is never silently treated as "fine", a 409 is never swallowed, an unknown outcome retries the SAME key and never mints a new one).
+- Owner semantics (kiorly-backend-components, AH-C1 PR-1): see `docs/` of that repo; the payer lock on opening a payer-bound link needs a stored payer and is not part of this version.
+
 ## 2.1.0 (additive: payment-level failover guard)
 
 - New `decideNextAttempt`, `attemptProvablyDidNothing`, `retryKeyFor`, types `AttemptView`, `AttemptVerdict`: one in-flight attempt per payment; an UNKNOWN or may-have-charged attempt anywhere in the history means RECONCILE and never another provider; AUTHORIZED/CAPTURED means no new attempt; failover only after provably-not-submitted failures; a same-provider retry reuses the failed attempt's idempotency key. Pure, no storage. Mock-validated only (FIXTURE_TESTED).

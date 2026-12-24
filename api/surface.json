@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "entries": {
     "index": [
       "AcceptancePort",
@@ -477,11 +477,14 @@
       "PAY_API_ERROR_CODES",
       "PAY_API_ERROR_CODES_BY_STATUS",
       "PAY_API_ID_PATTERN",
+      "PAY_ERROR_CODES",
       "PayApiError",
       "PayApiErrorBody",
       "PayApiErrorCode",
       "PayClient",
       "PayClientOptions",
+      "PayErrorCode",
+      "PayErrorVerdict",
       "PaymentIntentStatus",
       "PaymentIntentView",
       "PaymentLinkView",
@@ -496,6 +499,7 @@
       "SavedMethodView",
       "ServedMethodFamily",
       "UiStep",
+      "classifyPayError",
       "createPayClient",
       "currencyExponent",
       "familyOf",
