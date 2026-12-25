@@ -3,3 +3,4 @@ export * from './contract';
 export * from './simulator';
 export * from './fixtures';
 export * from './reference-driver';
+export { testOnlyValidatedPolicy, TEST_ONLY_VALUES, type TestPolicyOptions } from '../recovery/testing';

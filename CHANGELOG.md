@@ -3,6 +3,16 @@
 Semver. Breaking = major (removed or renamed export, changed meaning of a field, narrower accepted input). Additive = minor. Fix = patch.
 `npm run api:check` enforces it against `api/surface.json`. Release recipe: `docs/VERSIONING.md`.
 
+## 2.3.0 (additive: central recovery and holds engine, U1 of the Kiorly Pay recovery programme)
+
+- New entries `@kiorly/pay-contract/recovery` and `@kiorly/pay-contract/holds`: pure TypeScript, zero runtime dependencies, no Nest or Prisma, integer money only (reuses the package `Money`). Nothing existing changed or was removed.
+- Two total state machines (`RECOVERY_MACHINE`, `HOLD_MACHINE`, plus `POLICY_MACHINE`) with `applyTransition` (idempotent transition keys, replay, stale and out-of-order handling, illegal rejection).
+- Policy schema with EG, SA and AE overlays where EVERY legal parameter is optional and empty means UNVALIDATED; policy lifecycle `DRAFT, PENDING_VALIDATION, VALIDATED, APPROVED, SCHEDULED, ACTIVE, SUSPENDED, EXPIRED, SUPERSEDED` (a value is usable only when ACTIVE and in effect at the decision instant).
+- Narrow policy port `PayPolicyPort` (`lookup(country, key, { now })` -> value or a typed reason `MISSING, UNVALIDATED, NO_OVERLAY, NO_CLOCK, NOT_ACTIVE, NOT_YET_EFFECTIVE, EXPIRED, SUSPENDED, SUPERSEDED, CONFLICT`) that the country policy library and the policy store satisfy later; adapters `versionPolicyPort`, `multiVersionPolicyPort`, `historicalPolicyPort`. Legal gate `evaluateGate` fails closed per operation only (never a global lock, never another country, never a default); every decision carries `policyVersionIds`.
+- Evaluators: refund eligibility and liability attribution, recovery plan (available balance, offsets, caps, schedule, PROVIDER_RECEIVABLE never a negative payable), deduplication across refund, dispute and chargeback, reserve, collections, write-off proposal, termination treatment, hold proposal, hold clock, payout exclusion, partial release, provider view, hold actions (release, convert, legal disposition: never a forfeiture to Kiorly), maker-checker, suspension-versus-payout race decision.
+- `./testkit` gains `testOnlyValidatedPolicy` (throws outside a test run).
+- Drift note: `main` was already 2.2.0 (package.json, `src/version.ts`, API surface and the marketplace pin); the README header said 1.4.0 and is corrected here.
+
 ## 2.2.0 (additive: payer binding, replay and error classification for payment links, AH-C1)
 
 - `CreatePaymentLinkRequest` gains optional `payer: { sub }` and `exclusive`; `PaymentLinkView` gains optional `intentId`, `payer`, `replayed`. A 2.1.0 caller keeps working: nothing is required and nothing changed meaning.

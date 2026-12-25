@@ -4,7 +4,7 @@ import { PAY_CONTRACT_VERSION } from '../src/version';
 
 describe('AH-C1 2.2.0: payment link payer fields and error classification', () => {
   it('is 2.2.0 and the new request and view fields are optional (a 2.1.0 caller still type-checks)', () => {
-    expect(PAY_CONTRACT_VERSION).toBe('2.2.0');
+    expect(PAY_CONTRACT_VERSION).toMatch(/^2\.(?:[2-9]|\d{2,})\.\d+$/); // 2.2.0 or any later 2.x (additive)
     const old: CreatePaymentLinkRequest = { merchantRef: { orgId: 'org_1' } as never, subject: { type: 'X', id: '1' }, amount: { amountMinor: 100, currency: 'EGP' } };
     const bound: CreatePaymentLinkRequest = { ...old, payer: { sub: 'sub_a' }, exclusive: true };
     const view = { id: 'l', url: 'u', qr: { kind: 'LINK', content: 'c' }, expiresAt: 'e', status: 'ACTIVE', amount: old.amount, subject: old.subject, paymentId: '', intentId: 'pay_1', payer: { sub: 'sub_a', state: 'BOUND' }, replayed: true } satisfies PaymentLinkView;

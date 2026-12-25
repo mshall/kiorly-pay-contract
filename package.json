@@ -1,7 +1,7 @@
 {
   "name": "@kiorly/pay-contract",
-  "version": "2.2.0",
-  "description": "Kiorly Pay contract and Provider Adapter SDK: capability ports, provider manifest schema, canonical payment domain and state machines, ISO 4217 money, failure classes, SDK utilities (transport, auth, signatures, retry classification, rate limits, redaction, correlation), the only home of vendor wire formats (Paymob, Fawry, Stripe), a provider contract test kit with webhook simulator and fixtures, a synthetic reference provider, the product client SDK and an adapter scaffold. No network on its own, no credentials, no runtime dependencies.",
+  "version": "2.3.0",
+  "description": "Kiorly Pay contract and Provider Adapter SDK: capability ports, provider manifest schema, canonical payment domain and state machines, ISO 4217 money, failure classes, SDK utilities (transport, auth, signatures, retry classification, rate limits, redaction, correlation), the only home of vendor wire formats (Paymob, Fawry, Stripe), a provider contract test kit with webhook simulator and fixtures, a synthetic reference provider, the product client SDK, an adapter scaffold, and the pure engines for refund recovery after payout and payout holds (`/recovery`, `/holds`: state machines, policy schema with the legal gate, evaluators). No network on its own, no credentials, no runtime dependencies.",
   "license": "UNLICENSED",
   "private": false,
   "type": "module",
@@ -73,6 +73,26 @@
         "default": "./dist/client.cjs"
       }
     },
+    "./recovery": {
+      "import": {
+        "types": "./dist/recovery.d.ts",
+        "default": "./dist/recovery.js"
+      },
+      "require": {
+        "types": "./dist/recovery.d.cts",
+        "default": "./dist/recovery.cjs"
+      }
+    },
+    "./holds": {
+      "import": {
+        "types": "./dist/holds.d.ts",
+        "default": "./dist/holds.js"
+      },
+      "require": {
+        "types": "./dist/holds.d.cts",
+        "default": "./dist/holds.cjs"
+      }
+    },
     "./schemas/*": "./schemas/*"
   },
   "files": [
@@ -119,6 +139,12 @@
       ],
       "client": [
         "./dist/client.d.ts"
+      ],
+      "recovery": [
+        "./dist/recovery.d.ts"
+      ],
+      "holds": [
+        "./dist/holds.d.ts"
       ]
     }
   },
