@@ -13,7 +13,12 @@
     "declaration": true,
     "noEmit": true,
     "isolatedModules": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@kiorly/pay-contract/recovery": ["./src/recovery/index.ts"],
+      "@kiorly/pay-contract/holds": ["./src/holds/index.ts"],
+      "@kiorly/pay-contract/testkit": ["./src/testkit/index.ts"]
+    }
   },
   "include": ["src", "test", "vitest.config.ts", "tsup.config.ts"]
 }
