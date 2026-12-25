@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
-const SUB_ENTRIES = ["psp-vendors", "sdk", "testkit", "reference", "client"]; // entries whose source is src/<name>/index.ts
+const SUB_ENTRIES = ["psp-vendors", "sdk", "testkit", "reference", "client", "recovery", "holds"]; // entries whose source is src/<name>/index.ts
 const tsc = join(root, "node_modules", "typescript", "bin", "tsc");
 execFileSync(process.execPath, [tsc, "-p", join(root, "tsconfig.build.json")], { cwd: root, stdio: "inherit" });
 
