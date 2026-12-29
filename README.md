@@ -1,4 +1,4 @@
-# @kiorly/pay-contract 1.4.0
+# @kiorly/pay-contract 2.3.0
 
 The Kiorly Pay contract and Provider Adapter SDK. Pure TypeScript, no network on its own, no credentials, no runtime dependencies. Consumed through a **vendored tarball** by kiorly-marketplace (orchestration core), the Clinic, Pharmacy and Lab (and Radiology/Dental when they adopt it). Never published to a registry.
 
@@ -10,6 +10,8 @@ Principle: Kiorly provides software (orchestration, routing, matching, reporting
 | `/sdk` | HTTP transport, auth helpers and secret references, signature verification, rate limiting, redaction, correlation, failure classification |
 | `/psp-vendors` | the only home of vendor wire formats: Paymob, Fawry, Stripe (+ manifests) |
 | `/reference` | `kxref`, the synthetic reference provider implementing every port (SIMULATED only) |
+| `/recovery` | refund-after-payout eligibility and liability, recovery plans, deduplication, reserve, collections, policy port and fail-closed legal gate (see `docs/RECOVERY_AND_HOLDS.md`) |
+| `/holds` | payout-hold machine, hold evaluation, partial release, legal disposition (never a forfeiture), suspension-versus-payout race decision |
 | `/testkit` | provider contract test kit, webhook simulator, deterministic fixtures |
 | `/client` | product payment API types, signed HTTP client, checkout action handling (no provider credentials) |
 | `schemas/` | `provider-manifest.v1.schema.json` |
@@ -40,7 +42,7 @@ Shared Kiorly Pay adapter contract.
 
 | Area | Status |
 |---|---|
-| Version | 1.4.0 (see the top of this file); 0.2.0 added `./psp-vendors` |
+| Version | 2.3.0 (see the top of this file); 0.2.0 added `./psp-vendors` |
 | Live PSPs | **UNVERIFIED**; adapters are contract-tested against recorded shapes and local mocks |
 
 Run and test: `npm test`.

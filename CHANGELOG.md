@@ -3,6 +3,28 @@
 Semver. Breaking = major (removed or renamed export, changed meaning of a field, narrower accepted input). Additive = minor. Fix = patch.
 `npm run api:check` enforces it against `api/surface.json`. Release recipe: `docs/VERSIONING.md`.
 
+## 2.3.0 (additive: central recovery and holds engine, U1 of the Kiorly Pay recovery programme)
+
+- New entries `@kiorly/pay-contract/recovery` and `@kiorly/pay-contract/holds`: pure TypeScript, zero runtime dependencies, no Nest or Prisma, integer money only (reuses the package `Money`). Nothing existing changed or was removed.
+- Two total state machines (`RECOVERY_MACHINE`, `HOLD_MACHINE`, plus `POLICY_MACHINE`) with `applyTransition` (idempotent transition keys, replay, stale and out-of-order handling, illegal rejection).
+- Policy schema with EG, SA and AE overlays where EVERY legal parameter is optional and empty means UNVALIDATED; policy lifecycle `DRAFT, PENDING_VALIDATION, VALIDATED, APPROVED, SCHEDULED, ACTIVE, SUSPENDED, EXPIRED, SUPERSEDED` (a value is usable only when ACTIVE and in effect at the decision instant).
+- Narrow policy port `PayPolicyPort` (`lookup(country, key, { now })` -> value or a typed reason `MISSING, UNVALIDATED, NO_OVERLAY, NO_CLOCK, NOT_ACTIVE, NOT_YET_EFFECTIVE, EXPIRED, SUSPENDED, SUPERSEDED, CONFLICT`) that the country policy library and the policy store satisfy later; adapters `versionPolicyPort`, `multiVersionPolicyPort`, `historicalPolicyPort`. Legal gate `evaluateGate` fails closed per operation only (never a global lock, never another country, never a default); every decision carries `policyVersionIds`.
+- Evaluators: refund eligibility and liability attribution, recovery plan (available balance, offsets, caps, schedule, PROVIDER_RECEIVABLE never a negative payable), deduplication across refund, dispute and chargeback, reserve, collections, write-off proposal, termination treatment, hold proposal, hold clock, payout exclusion, partial release, provider view, hold actions (release, convert, legal disposition: never a forfeiture to Kiorly), maker-checker, suspension-versus-payout race decision.
+- `./testkit` gains `testOnlyValidatedPolicy` (throws outside a test run).
+- Drift note: `main` was already 2.2.0 (package.json, `src/version.ts`, API surface and the marketplace pin); the README header said 1.4.0 and is corrected here.
+
+## 2.2.0 (additive: payer binding, replay and error classification for payment links, AH-C1)
+
+- `CreatePaymentLinkRequest` gains optional `payer: { sub }` and `exclusive`; `PaymentLinkView` gains optional `intentId`, `payer`, `replayed`. A 2.1.0 caller keeps working: nothing is required and nothing changed meaning.
+- New `PAY_ERROR_CODES` (the codes the owner answers: `LINK_PAYER_CONFLICT`, `LINK_SUBJECT_BUSY`, `IDEMPOTENCY_KEY_REUSED`, `PAY_OWNER_UNAVAILABLE`, `PAYMENT_STATE_UNKNOWN`, `PAY_CLAIM_NOT_FOUND`, `PAY_CLAIM_CONFLICT`, `PAY_CLAIM_BAD_INPUT`, `FEATURE_DISABLED`, `LINK_NOT_FOUND`, `PAYMENT_NOT_FOUND`, `NOT_AUTHORIZED`) and `classifyPayError(status, code)` -> `FAIL_CLOSED | RETRY_SAME_KEY | CONFLICT | STOP`, so no product re-implements status handling (a 404 is never silently treated as "fine", a 409 is never swallowed, an unknown outcome retries the SAME key and never mints a new one).
+- Owner semantics (kiorly-backend-components, AH-C1 PR-1): see `docs/` of that repo; the payer lock on opening a payer-bound link needs a stored payer and is not part of this version.
+
+## 2.1.0 (additive: payment-level failover guard)
+
+- New `decideNextAttempt`, `attemptProvablyDidNothing`, `retryKeyFor`, types `AttemptView`, `AttemptVerdict`: one in-flight attempt per payment; an UNKNOWN or may-have-charged attempt anywhere in the history means RECONCILE and never another provider; AUTHORIZED/CAPTURED means no new attempt; failover only after provably-not-submitted failures; a same-provider retry reuses the failed attempt's idempotency key. Pure, no storage. Mock-validated only (FIXTURE_TESTED).
+- Approved failover policy (data): `ApprovedFailoverPolicy`, `FailoverPair`, `NO_FAILOVER_POLICY` (the default: no failover), `validateFailoverPolicy`, `approvedTargets`. A pair scopes country and method and lists the classes it approves (default DEFINITIVE, PROVIDER_UNAVAILABLE; RETRYABLE only when listed; UNKNOWN, PENDING and every may-have-charged class can never be approved). `decideNextAttempt(history, wanted, { policy, scope, maxSameProviderRetries })` enforces it: a move to another provider needs an approved pair, never to an account already tried, never from UNKNOWN; same-key retries are bounded (default 2).
+- Decision recorded (W65, 23 Dec 2026): RETRYABLE = same provider, same key, no failover by default.
+
 ## 2.0.0 (BREAKING: legacy-name aliases removed, Kiorly names only)
 
 Founder rule: Kiorly names only, nothing old is read or written, no alias window. Every 1.4.0 dual-name bridge is removed. Producers and consumers upgrade together.

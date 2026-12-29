@@ -1,12 +1,12 @@
 {
   "name": "@kiorly/pay-contract",
-  "version": "2.0.0",
-  "description": "Kiorly Pay contract and Provider Adapter SDK: capability ports, provider manifest schema, canonical payment domain and state machines, ISO 4217 money, failure classes, SDK utilities (transport, auth, signatures, retry classification, rate limits, redaction, correlation), the only home of vendor wire formats (Paymob, Fawry, Stripe), a provider contract test kit with webhook simulator and fixtures, a synthetic reference provider, the product client SDK and an adapter scaffold. No network on its own, no credentials, no runtime dependencies.",
+  "version": "2.3.0",
+  "description": "Kiorly Pay contract and Provider Adapter SDK: capability ports, provider manifest schema, canonical payment domain and state machines, ISO 4217 money, failure classes, SDK utilities (transport, auth, signatures, retry classification, rate limits, redaction, correlation), the only home of vendor wire formats (Paymob, Fawry, Stripe), a provider contract test kit with webhook simulator and fixtures, a synthetic reference provider, the product client SDK, an adapter scaffold, and the pure engines for refund recovery after payout and payout holds (`/recovery`, `/holds`: state machines, policy schema with the legal gate, evaluators). No network on its own, no credentials, no runtime dependencies.",
   "license": "UNLICENSED",
   "private": false,
   "type": "module",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.13.0"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -73,6 +73,26 @@
         "default": "./dist/client.cjs"
       }
     },
+    "./recovery": {
+      "import": {
+        "types": "./dist/recovery.d.ts",
+        "default": "./dist/recovery.js"
+      },
+      "require": {
+        "types": "./dist/recovery.d.cts",
+        "default": "./dist/recovery.cjs"
+      }
+    },
+    "./holds": {
+      "import": {
+        "types": "./dist/holds.d.ts",
+        "default": "./dist/holds.js"
+      },
+      "require": {
+        "types": "./dist/holds.d.cts",
+        "default": "./dist/holds.cjs"
+      }
+    },
     "./schemas/*": "./schemas/*"
   },
   "files": [
@@ -87,7 +107,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node scripts/gen-schemas.mjs",
+    "build": "tsup && node scripts/build-dts.mjs && node scripts/gen-schemas.mjs",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "api:check": "node scripts/api-surface.mjs --check",
@@ -98,10 +118,10 @@
     "pack:local": "npm run build && mkdir -p dist-pack && npm pack --pack-destination dist-pack"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "tsup": "^9.0.0",
-    "typescript": "~5.9.3",
-    "vitest": "^5.1.1"
+    "typescript": "~7.1.2",
+    "vitest": "^5.1.2"
   },
   "typesVersions": {
     "*": {
@@ -119,6 +139,12 @@
       ],
       "client": [
         "./dist/client.d.ts"
+      ],
+      "recovery": [
+        "./dist/recovery.d.ts"
+      ],
+      "holds": [
+        "./dist/holds.d.ts"
       ]
     }
   },

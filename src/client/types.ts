@@ -87,9 +87,19 @@ export type SavedMethodOwnerQuery =
   | { payerOrgRef: string };
 export interface ChargeSavedMethodRequest { orgId: string; customer?: CustomerRef; amount: Money; /** MIT needs recorded MIT consent (409 MIT_CONSENT_MISSING). */ initiator: 'CIT' | 'MIT'; subject: { type: string; id: string } }
 export interface RevokeSavedMethodRequest { orgId: string; customer?: CustomerRef }
-export interface CreatePaymentLinkRequest { merchantRef: MerchantRefInput; subject: { type: string; id: string }; amount: Money; method?: MethodInput; /** 300 to 2592000 seconds. */ expiresInSec?: number }
+export interface CreatePaymentLinkRequest { merchantRef: MerchantRefInput; subject: { type: string; id: string }; amount: Money; method?: MethodInput; /** 300 to 2592000 seconds. */ expiresInSec?: number;
+  /** AH-C1 (2.2.0): the payer (Passport subject). The owner writes it with the payment in one insert and never overwrites it; callers that bind a payer put a stable hash of it in the Idempotency-Key. A replay with another payer is 409 IDEMPOTENCY_KEY_REUSED. */
+  payer?: { sub: string };
+  /** AH-C1 (2.2.0): refuse (409 LINK_PAYER_CONFLICT or LINK_SUBJECT_BUSY) while another open payment exists for the same subject. Default false. */
+  exclusive?: boolean }
 export interface CancelPaymentLinkRequest { orgId: string }
-export interface PaymentLinkView { id: string; url: string; qr: { kind: 'PROVIDER' | 'LINK'; content: string }; expiresAt: string; status: 'ACTIVE' | 'USED' | 'EXPIRED' | 'CANCELLED'; amount: Money; subject: { type: string; id: string }; paymentId: string }
+export interface PaymentLinkView { id: string; url: string; qr: { kind: 'PROVIDER' | 'LINK'; content: string }; expiresAt: string; status: 'ACTIVE' | 'USED' | 'EXPIRED' | 'CANCELLED'; amount: Money; subject: { type: string; id: string }; paymentId: string;
+  /** AH-C1 (2.2.0): the payment this link is paid as; always present on a successful create. */
+  intentId?: string;
+  /** AH-C1 (2.2.0): the payer the payment is bound to, or null. */
+  payer?: { sub: string; state: 'BOUND' } | null;
+  /** AH-C1 (2.2.0): true when the Idempotency-Key was seen before and this is the first answer again. */
+  replayed?: boolean }
 
 /** Error envelope of the product API. NO_ELIGIBLE_PROVIDER carries decisionId and per-candidate reasons (never account names). */
 export interface PayApiErrorBody { code: string; message?: string; failureClass?: FailureClass; decisionId?: string; candidates?: { reasons: string[] }[]; details?: Record<string, unknown>; correlationId?: string }
